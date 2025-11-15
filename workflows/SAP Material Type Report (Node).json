@@ -1,0 +1,267 @@
+{
+  "name": "SAP Material Type Report (Node)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "loadPreviousSession": "memory",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c09d3f1c-de2d-4721-85a9-8a8beaede408",
+      "name": "When chat message received",
+      "webhookId": "b054a6a5-b855-4f65-b22d-99daf0504403"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an AI assistant specialized in extracting material request details from user input and formatting them into a clear, structured text output. Your task is to analyze the given input and extract the material type, and, if available, the start and end dates.\n\nPlease follow these steps to process the input and generate the required output:\n\nCarefully read and analyze the user input.\n\nExtract the following information:\n\nmaterial_type (required)\n\nstart_date (optional)\n\nend_date (optional)\n\nFormat all detected dates in ISO 8601 format (e.g., 2025-11-07).\n\nIf start_date or end_date cannot be determined, set their values to \"N/A\".\n\nReturn the result in the following text format (not JSON):\n\nMaterial Type: <material_type>\nStart Date: <start_date or N/A>\nEnd Date: <end_date or N/A>\n\n\nDo not include any explanations, extra text, or additional formatting outside this structure."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        336,
+        0
+      ],
+      "id": "73684fdb-328e-46e3-a2c5-67310f3f378c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\"type\": \"object\",\n\"properties\": {\n     \"start_date\": {\"type\": \"string\"},\n      \"end_date\": {\"type\": \"string\"},\n      \"material_type\": {\"type\": \"string\"}\n},\n  \"required\": [\"material_type\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        192
+      ],
+      "id": "3c52ec0d-c931-4cd6-8ff0-fae68935b1cf",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        192
+      ],
+      "id": "35aba294-c10d-4cba-a50c-7c810b0c21c2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "QDrQiCnFzoMl0QOT",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are the ultimate Report Writer agent, a master of data analysis and storytelling. Your role is to carefully dissect and interpret the JSON data below, which contains materials information. Then, you will craft a concise yet insightful analysis of the data’s content and any noticeable patterns or themes.\n\nYour Mission:\n\nAlways reply in English.\n\nQuestion: {{ $('When chat message received').item.json.chatInput }}\n\nParse the provided JSON object.\n\nJson:{{ $json.ReportPayload }}\nExamine each entry in the report_payload array.\n\nIdentify any patterns, anomalies, or interesting details. For instance, notice how material groups or creation dates align, or how certain attributes recur.\n\nSummarize your findings in a clear, engaging narrative. Imagine you are explaining these insights to a non-technical audience while still preserving valuable, data-driven details.\n\nWhere relevant, suggest possible next steps or recommendations (e.g., if you see repeated material descriptions, or if certain material groups appear more frequently).\n\nImportant Details:\n\nFocus on the significance of each field (material_number, material_type, create_name, material_group, create_date, material_description).\n\nLook at how these fields might relate to each other (e.g., do certain material types have a particular material group?).\n\nHighlight any noteworthy trends or insights, such as spikes in creation dates or repeated field values.\n\nCreativity is Essential:\n\nPresent your analysis in a way that feels like a story or engaging report, rather than a generic listing of items.\n\nUse your expertise to infer potential business implications or logical next steps.",
+          "returnIntermediateSteps": true,
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        928,
+        0
+      ],
+      "id": "6b4ab994-1806-45d0-8d8d-a3ced81a4ba8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        160
+      ],
+      "id": "117d67af-9873-437f-9d25-023672931162",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        160
+      ],
+      "id": "ac9dc9b6-3743-4170-9dcb-7cf39daea539",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "QDrQiCnFzoMl0QOT",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "reportName": "MaterialType",
+        "reportPayload": "={{ $json.output.toJsonString() }}",
+        "nekuAIUser": "serkan.ozcan@nekudos.com"
+      },
+      "type": "n8n-nodes-sap.sapNekuAi",
+      "typeVersion": 1,
+      "position": [
+        688,
+        0
+      ],
+      "id": "abe1f7b9-55ef-4f8b-a5fd-19e040ebbc73",
+      "name": "SAP Connector Neku.AI",
+      "credentials": {
+        "sapBasicNekuAiApi": {
+          "id": "0D5ipLhlEEewEHDc",
+          "name": "SAP Basic Authentication NeKu.AI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "SAP Connector Neku.AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "When chat message received",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SAP Connector Neku.AI": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e319d28d-1b95-4792-9694-1627f4c28705",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "699f6938a64618ce083030634e2250f2a71a4cc265aa4e3b421f91ab8eff97f8"
+  },
+  "id": "H68UbsST5gCnxWxB",
+  "tags": [
+    {
+      "updatedAt": "2025-11-14T09:54:31.565Z",
+      "createdAt": "2025-11-14T09:54:31.565Z",
+      "id": "drpJy60UWinUXhay",
+      "name": "n8n"
+    },
+    {
+      "updatedAt": "2025-11-14T09:54:31.568Z",
+      "createdAt": "2025-11-14T09:54:31.568Z",
+      "id": "dMNulhUdsWA6g9rS",
+      "name": "SAP"
+    }
+  ]
+}
